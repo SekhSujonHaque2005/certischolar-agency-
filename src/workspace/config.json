@@ -1,0 +1,1021 @@
+{
+  "role": "agency",
+  "title": "Agency workspace",
+  "description": "Manage your organization, authority evidence, and scholarship listings.",
+  "metrics": [
+    [
+      "listAgencies",
+      "My organizations"
+    ],
+    [
+      "listInbox",
+      "Unread updates",
+      {
+        "unread": "true"
+      }
+    ]
+  ],
+  "queues": [
+    "organizations",
+    "inbox"
+  ],
+  "sections": [
+    {
+      "slug": "organizations",
+      "title": "Organizations and listings",
+      "lead": "Register your organization, maintain evidence, and submit scholarship listings.",
+      "blocks": [
+        {
+          "id": "createAgency",
+          "label": "Register organization"
+        },
+        {
+          "id": "listAgencies",
+          "label": "My agencies",
+          "bind": {
+            "agency_id": "id"
+          },
+          "children": [
+            {
+              "id": "getAgency",
+              "label": "Organization details",
+              "children": [
+                {
+                  "id": "replaceAgencyEvidence",
+                  "label": "Update organization evidence",
+                  "prefill": true
+                },
+                {
+                  "id": "uploadAgencyEvidence",
+                  "label": "Upload authority evidence"
+                },
+                {
+                  "id": "listAgencyEvidence",
+                  "label": "Authority evidence",
+                  "bind": {
+                    "evidence_id": "id"
+                  },
+                  "children": [
+                    {
+                      "id": "downloadAgencyEvidence",
+                      "label": "Download evidence"
+                    }
+                  ]
+                },
+                {
+                  "id": "transitionAgency",
+                  "label": "Submit for review",
+                  "omit": [
+                    "expires_on"
+                  ],
+                  "fill": {
+                    "action": "SUBMIT"
+                  },
+                  "when": {
+                    "status": "DRAFT"
+                  }
+                },
+                {
+                  "id": "createAgencyListing",
+                  "label": "Create scholarship listing"
+                },
+                {
+                  "id": "listAgencyListings",
+                  "label": "Agency listings",
+                  "bind": {
+                    "opportunity_id": "id",
+                    "version_id": "versionId"
+                  },
+                  "children": [
+                    {
+                      "id": "listOpportunityVersions",
+                      "label": "Listing versions",
+                      "bind": {
+                        "version_id": "versionId"
+                      },
+                      "children": [
+                        {
+                          "id": "getOpportunityVersion",
+                          "label": "Open listing version",
+                          "children": [
+                            {
+                              "id": "transitionOpportunity",
+                              "label": "Submit or withdraw listing",
+                              "omit": [
+                                "high_risk"
+                              ],
+                              "fields": {
+                                "action": {
+                                  "enum": [
+                                    "SUBMIT",
+                                    "WITHDRAW"
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "createOpportunityVersion",
+                      "label": "Propose listing update",
+                      "revision": "getOpportunityVersion",
+                      "prefill": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "listings",
+      "title": "Scholarship listings",
+      "lead": "Create, revise, and submit listings for marketplace moderation.",
+      "blocks": [
+        {
+          "id": "listAgencies",
+          "label": "Choose an agency",
+          "bind": {
+            "agency_id": "id"
+          },
+          "children": [
+            {
+              "id": "getAgency",
+              "label": "Open agency",
+              "children": [
+                {
+                  "id": "createAgencyListing",
+                  "label": "Create scholarship listing"
+                },
+                {
+                  "id": "listAgencyListings",
+                  "label": "Agency listings",
+                  "bind": {
+                    "opportunity_id": "id",
+                    "version_id": "versionId"
+                  },
+                  "children": [
+                    {
+                      "id": "listOpportunityVersions",
+                      "label": "Listing versions",
+                      "bind": {
+                        "version_id": "versionId"
+                      },
+                      "children": [
+                        {
+                          "id": "getOpportunityVersion",
+                          "label": "Open listing version",
+                          "children": [
+                            {
+                              "id": "transitionOpportunity",
+                              "label": "Submit or withdraw listing",
+                              "omit": [
+                                "high_risk"
+                              ],
+                              "fields": {
+                                "action": {
+                                  "enum": [
+                                    "SUBMIT",
+                                    "WITHDRAW"
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "createOpportunityVersion",
+                      "label": "Propose listing update",
+                      "revision": "getOpportunityVersion",
+                      "prefill": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "evidence",
+      "title": "Authority evidence",
+      "lead": "Upload private evidence and track documents associated with your agency.",
+      "blocks": [
+        {
+          "id": "listAgencies",
+          "label": "Choose an agency",
+          "bind": {
+            "agency_id": "id"
+          },
+          "children": [
+            {
+              "id": "getAgency",
+              "label": "Open evidence workspace",
+              "children": [
+                {
+                  "id": "uploadAgencyEvidence",
+                  "label": "Upload authority evidence"
+                },
+                {
+                  "id": "listAgencyEvidence",
+                  "label": "Authority evidence",
+                  "bind": {
+                    "evidence_id": "id"
+                  },
+                  "children": [
+                    {
+                      "id": "downloadAgencyEvidence",
+                      "label": "Download evidence"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "inbox",
+      "title": "Notifications",
+      "lead": "Read updates and requests from CertiScholar.",
+      "blocks": [
+        {
+          "id": "listInbox",
+          "label": "Inbox",
+          "bind": {
+            "notification_id": "id"
+          },
+          "children": [
+            {
+              "id": "markInboxItemRead",
+              "label": "Mark as read",
+              "hide": {
+                "readAt": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "operations": {
+    "createAgency": {
+      "path": "/api/v1/agencies/",
+      "method": "POST",
+      "label": "Create an agency evidence draft",
+      "auth": true,
+      "params": [
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+          },
+          "description": "Safe retry for the same authenticated command and payload. Reuse with different input returns 409."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/AgencyInput"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "createAgencyListing": {
+      "path": "/api/v1/agencies/{agency_id}/listings/",
+      "method": "POST",
+      "label": "Create an opportunity draft",
+      "auth": true,
+      "params": [
+        {
+          "name": "agency_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+          },
+          "description": "Safe retry for the same authenticated command and payload. Reuse with different input returns 409."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/OpportunityInput"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "createOpportunityVersion": {
+      "path": "/api/v1/agencies/listings/{opportunity_id}/versions/",
+      "method": "POST",
+      "label": "Create a new proposal without overwriting the current public listing",
+      "auth": true,
+      "params": [
+        {
+          "name": "opportunity_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        },
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+          },
+          "description": "Safe retry for the same authenticated command and payload. Reuse with different input returns 409."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/OpportunityInput"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "downloadAgencyEvidence": {
+      "path": "/api/v1/agencies/{agency_id}/evidence/{evidence_id}/content/",
+      "method": "GET",
+      "label": "Download a checked private authority attachment",
+      "auth": true,
+      "params": [
+        {
+          "name": "agency_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "evidence_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": true
+    },
+    "getAgency": {
+      "path": "/api/v1/agencies/{agency_id}/",
+      "method": "GET",
+      "label": "Read a scoped agency profile",
+      "auth": true,
+      "params": [
+        {
+          "name": "agency_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getOpportunityVersion": {
+      "path": "/api/v1/agencies/listings/{opportunity_id}/versions/{version_id}/",
+      "method": "GET",
+      "label": "Read a scoped listing version",
+      "auth": true,
+      "params": [
+        {
+          "name": "opportunity_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "version_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listAgencies": {
+      "path": "/api/v1/agencies/",
+      "method": "GET",
+      "label": "List accessible agency records",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listAgencyEvidence": {
+      "path": "/api/v1/agencies/{agency_id}/evidence/",
+      "method": "GET",
+      "label": "List private document metadata for authority evidence",
+      "auth": true,
+      "params": [
+        {
+          "name": "agency_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listAgencyListings": {
+      "path": "/api/v1/agencies/{agency_id}/listings/",
+      "method": "GET",
+      "label": "List the latest listing proposals",
+      "auth": true,
+      "params": [
+        {
+          "name": "agency_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listInbox": {
+      "path": "/api/v1/notifications/inbox/",
+      "method": "GET",
+      "label": "List the student?s own notifications",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        },
+        {
+          "name": "unread",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "true",
+              "false"
+            ]
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listOpportunityVersions": {
+      "path": "/api/v1/agencies/listings/{opportunity_id}/versions/",
+      "method": "GET",
+      "label": "Read scoped historical listing versions",
+      "auth": true,
+      "params": [
+        {
+          "name": "opportunity_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "markInboxItemRead": {
+      "path": "/api/v1/notifications/inbox/{notification_id}/read/",
+      "method": "POST",
+      "label": "Mark an owned notification as read",
+      "auth": true,
+      "params": [
+        {
+          "name": "notification_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "replaceAgencyEvidence": {
+      "path": "/api/v1/agencies/{agency_id}/",
+      "method": "PUT",
+      "label": "Replace authority evidence and trigger reapproval",
+      "auth": true,
+      "params": [
+        {
+          "name": "agency_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/AgencyInput"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "transitionAgency": {
+      "path": "/api/v1/agencies/{agency_id}/transition/",
+      "method": "POST",
+      "label": "Submit evidence, verify, reject, request changes or suspend authority",
+      "auth": true,
+      "params": [
+        {
+          "name": "agency_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        },
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+          },
+          "description": "Safe retry for the same authenticated command and payload. Reuse with different input returns 409."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/AgencyDecision"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "transitionOpportunity": {
+      "path": "/api/v1/agencies/listings/{opportunity_id}/versions/{version_id}/transition/",
+      "method": "POST",
+      "label": "Submit, withdraw, approve, publish or suspend a version",
+      "auth": true,
+      "params": [
+        {
+          "name": "opportunity_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "version_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        },
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+          },
+          "description": "Safe retry for the same authenticated command and payload. Reuse with different input returns 409."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/OpportunityTransition"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "uploadAgencyEvidence": {
+      "path": "/api/v1/agencies/{agency_id}/evidence/",
+      "method": "POST",
+      "label": "Scan and store original authority evidence",
+      "auth": true,
+      "params": [
+        {
+          "name": "agency_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/AgencyEvidenceUpload"
+      },
+      "contentType": "multipart/form-data",
+      "binary": false
+    }
+  },
+  "schemas": {
+    "AgencyInput": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "registration_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "website": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 500
+        },
+        "contact_email": {
+          "type": "string",
+          "format": "email"
+        },
+        "office_address": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "organisation_evidence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "representative_evidence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "name",
+        "registration_id",
+        "website",
+        "contact_email",
+        "office_address",
+        "organisation_evidence",
+        "representative_evidence"
+      ],
+      "additionalProperties": false
+    },
+    "OpportunityInput": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "education_level": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "benefit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "application_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "authority_reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "deadline": {
+          "type": "string",
+          "format": "date"
+        },
+        "minimum_percentage": {
+          "type": [
+            "string",
+            "integer",
+            "null"
+          ]
+        },
+        "maximum_income": {
+          "type": [
+            "string",
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "education_level",
+        "location",
+        "description",
+        "benefit",
+        "application_url",
+        "authority_reference",
+        "deadline"
+      ],
+      "additionalProperties": false
+    },
+    "AgencyDecision": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "SUBMIT",
+            "VERIFY",
+            "REJECT",
+            "REQUEST_CHANGES",
+            "SUSPEND"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "expires_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "organisation_verified": {
+          "type": "boolean"
+        },
+        "representative_verified": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "action",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "OpportunityTransition": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "SUBMIT",
+            "WITHDRAW",
+            "APPROVE",
+            "REJECT",
+            "REQUEST_CHANGES",
+            "PUBLISH",
+            "SUSPEND"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "high_risk": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "action",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "AgencyEvidenceUpload": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "ORGANISATION",
+            "REPRESENTATIVE",
+            "LISTING"
+          ]
+        },
+        "file": {
+          "type": "string",
+          "format": "binary"
+        }
+      },
+      "required": [
+        "kind",
+        "file"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
