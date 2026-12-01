@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,400..900&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 .cs-shell {
   --cs-bg: #f4f4f5;
@@ -27,7 +27,7 @@
   min-height: 100dvh;
   background: var(--cs-bg);
   color: var(--cs-ink);
-  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Lora', Georgia, serif;
   font-size: 14px;
   line-height: 1.5;
   font-feature-settings: 'cv03' on, 'cv04' on, 'cv09' on, 'cv11' on;
@@ -66,7 +66,7 @@
 .cs-brand-svg { width: 32px; height: 32px; flex: 0 0 32px; transition: transform 0.3s var(--cs-ease); }
 .cs-brand:hover .cs-brand-svg { transform: scale(1.06); }
 .cs-brand-copy { display: grid; }
-.cs-brand-copy strong { font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; color: var(--cs-ink); }
+.cs-brand-copy strong { font-family: 'Lora', Georgia, serif; font-size: 17px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; color: var(--cs-ink); }
 .cs-brand-copy small { margin-top: 2px; color: var(--cs-muted); font-size: 11px; font-weight: 600; }
 
 .cs-nav-search {
@@ -213,7 +213,7 @@
   text-transform: uppercase;
 }
 .cs-page-head h1 {
-  font-family: 'Manrope', sans-serif;
+  font-family: 'Lora', Georgia, serif;
   font-weight: 700;
   font-size: clamp(2.1rem, 4.2vw, 3.1rem);
   letter-spacing: -0.035em;
@@ -446,7 +446,7 @@
   --cs-accent-ink: #0f766e;
   --cs-tint: #f0fdfa;
   --cs-ink: #0f172a;
-  font-family: 'DM Sans', 'Segoe UI', sans-serif;
+  font-family: 'Lora', Georgia, serif;
   background: #f4f5f7;
   grid-template-columns: 215px minmax(0, 1fr);
 }
@@ -456,7 +456,9 @@
 .cs-studio-sidebar {
   position: sticky;
   top: 0;
-  height: 100dvh;
+  min-height: 100dvh;
+  height: auto;
+  align-self: stretch;
   background: #ffffff;
   border-right: 1px solid #ebebeb;
   box-shadow: 2px 0 8px rgba(0, 0, 0, 0.04);
@@ -466,7 +468,7 @@
   gap: 16px;
 }
 .cs-studio-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.cs-studio-nav { display: grid; gap: 5px; flex: 1 1 auto; align-content: start; }
+.cs-studio-nav { display: grid; gap: 5px; flex: 0 0 auto; align-content: start; }
 .cs-studio-link {
   display: flex;
   align-items: center;
@@ -481,14 +483,37 @@
 }
 .cs-studio-link:hover { background: #f0fdfa; color: #0f766e; }
 .cs-studio-link.is-active { background: #e6f9f4; color: #0f766e; font-weight: 700; }
-.cs-studio-foot { padding-top: 10px; border-top: 1px solid #ebebeb; }
+.cs-studio-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid #ebebeb; }
 
-/* Glazzarto_Vendor_Frontend Home 1fr + 340px Double-Bezel Grid */
+/* Balanced Partner Studio Multi-Band Grid */
+.gz-vendor-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.gz-vendor-row-2col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+.gz-vendor-row-equal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
 .gz-vendor-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
   gap: 20px;
   align-items: start;
+}
+@media (max-width: 1100px) {
+  .gz-vendor-row-2col,
+  .gz-vendor-row-equal {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .gz-vendor-left, .gz-vendor-right {
   display: flex;

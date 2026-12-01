@@ -906,18 +906,42 @@
           "format": "date"
         },
         "minimum_percentage": {
-          "type": [
-            "string",
-            "integer",
-            "null"
-          ]
+          "type": ["string", "integer", "number", "null"]
         },
         "maximum_income": {
-          "type": [
-            "string",
-            "integer",
-            "null"
-          ]
+          "type": ["string", "integer", "null"]
+        },
+        "image_url": {
+          "type": ["string", "null"],
+          "maxLength": 500
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "quota_seats": {
+          "type": ["integer", "null"],
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "is_renewable": {
+          "type": "boolean"
+        },
+        "required_documents": {
+          "type": "array",
+          "items": { "type": "object", "additionalProperties": true }
+        },
+        "selection_stages": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "target_audience": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "custom_steps": {
+          "type": "array",
+          "items": { "type": "object", "additionalProperties": true }
         }
       },
       "required": [

@@ -126,9 +126,11 @@ export default function Workspace({ session, signOut }) {
             </header>
 
             <main className="cs-main">
-              <div className="cs-head" style={{ marginBottom: 16 }}>
-                <h1>{active.title}</h1>
-                {active.lead && <p style={{ color: 'var(--cs-muted)', marginTop: 3 }}>{active.lead}</p>}
+              <div className="cs-page-head" style={{ marginBottom: 18 }}>
+                <div>
+                  <h1 style={{ fontSize: 'clamp(1.65rem, 2.8vw, 2.15rem)' }}>{active.title}</h1>
+                  {active.lead && <p>{active.lead}</p>}
+                </div>
               </div>
               <Suspense fallback={<Notice>Loading partner studio...</Notice>}>
                 {renderPage()}
