@@ -1,143 +1,241 @@
 import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
-import { ArrowRight, BarChart3, ChevronRight, ClipboardList, Layers3, ListChecks, RefreshCw, Settings2 } from 'lucide-react'
-import { call, getValue } from './api.js'
-import { label } from './Fields.jsx'
-import { Notice, rowTitle } from './Resources.jsx'
+import { ArrowUpRight, CheckCircle2, Clock, FileCheck2, Globe, Lock, ShieldAlert } from 'lucide-react'
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { getAgencyOverview, getOnboarding } from './ui/accountApi.js'
+import { RadixProgress } from './ui/RadixUI.jsx'
 
-const EASE = [0.22, 1, 0.36, 1]
-const icons = [ClipboardList, ListChecks, Layers3, BarChart3]
-const number = new Intl.NumberFormat('en-IN')
+export default function Overview({ runtime, onVerificationRequired }) {
+  const token = runtime.token
+  const [overview, setOverview] = useState(null)
+  const [onboarding, setOnboarding] = useState(null)
 
-function metricConfig(metric) {
-  const [id, title, source] = metric
-  const query = typeof source === 'object' ? source : {}
-  return { id, title, source, query, key: JSON.stringify([id, query]) }
-}
-
-function useMetrics(metrics, { token, epoch }) {
-  const [state, setState] = useState({})
   useEffect(() => {
-    if (!token) return
-    const controller = new AbortController()
-    const requests = new Map()
-    for (const metric of metrics) {
-      const { id, key, query } = metricConfig(metric)
-      if (!requests.has(key)) requests.set(key, call(id, { token, query, signal: controller.signal })
-        .then(result => [key, result]).catch(error => [key, { error }]))
+    if (!token) {
+      setOverview(null)
+      setOnboarding(null)
+      return
     }
-    Promise.all(requests.values()).then(results => {
-      if (!controller.signal.aborted) setState(Object.fromEntries(results))
-    })
-    return () => controller.abort()
-  }, [metrics, token, epoch])
-  return state
-}
+    getAgencyOverview(token).then(setOverview).catch(() => setOverview(null))
+    getOnboarding(token).then(setOnboarding).catch(() => setOnboarding(null))
+  }, [token, runtime.epoch])
 
-function Counts({ statuses, partial }) {
-  const entries = Object.entries(statuses).filter(([, value]) => Number.isFinite(value) && value > 0)
-    .sort(([, a], [, b]) => b - a)
-  if (!entries.length) return <Notice>No activity to chart yet.</Notice>
-  const max = Math.max(...entries.map(([, value]) => value))
-  return <>
-    <ul className="cs-bars">{entries.map(([key, value], index) => <li key={key}>
-      <span>{label(key.toLowerCase())}</span>
-      <div className="cs-track" aria-hidden="true">
-        <motion.div
-          className={'cs-bar cs-bar-' + (index % 4)}
-          initial={{ width: 0 }}
-          animate={{ width: `${value / max * 100}%` }}
-          transition={{ duration: 0.55, delay: index * 0.05, ease: EASE }}
-        />
-      </div>
-      <strong>{number.format(value)}</strong>
-    </li>)}</ul>
-    {partial && <p className="cs-help">Shows the current page of records.</p>}
-  </>
-}
+  const ov = overview || {}
+  const verified = onboarding ? onboarding.isVerified : false
+  const readiness = !token ? 0 : verified ? 100 : (onboarding?.documentUrl ? 60 : 20)
 
-export default function Overview({ config, runtime }) {
-  const state = useMetrics(config.metrics, runtime)
-  const results = Object.values(state).map(result => result.data).filter(Boolean)
-  const summary = results.find(data => data.applicationsByStatus)?.applicationsByStatus
-  const queue = results.find(data => Array.isArray(data.results))
-  const statuses = summary || (queue?.results || []).reduce((counts, row) => {
-    if (typeof row.status === 'string') counts[row.status] = (counts[row.status] || 0) + 1
-    return counts
-  }, {})
-  const links = [
-    ...config.queues.map(slug => config.sections.find(section => section.slug === slug)).filter(Boolean),
-    { slug: 'profile', title: 'Profile and settings', lead: 'Account identity, role verification, and workspace display preferences.' },
+  const kpis = [
+    {
+      title: 'Verified Authorities',
+      value: ov.verifiedAgenciesCount ?? 0,
+      hint: `${ov.agenciesCount ?? 0} registered trusts`,
+      tone: (ov.verifiedAgenciesCount ?? 0) > 0 ? 'is-up' : 'is-neutral',
+      badge: ov.verifiedAgenciesCount ? 'Active' : 'Pending',
+    },
+    {
+      title: 'Published Grants',
+      value: ov.publishedCount ?? 0,
+      hint: `${ov.opportunitiesCount ?? 0} total opportunities`,
+      tone: (ov.publishedCount ?? 0) > 0 ? 'is-up' : 'is-neutral',
+      badge: ov.publishedCount ? 'Live' : 'Drafting',
+    },
+    {
+      title: 'CSR Disbursed',
+      value: `INR ${Number(ov.csrDisbursedInr || 0).toLocaleString('en-IN')}`,
+      hint: `of INR ${Number(ov.csrBudgetInr || 0).toLocaleString('en-IN')} pledged`,
+      tone: 'is-up',
+      badge: 'Endowment',
+    },
+    {
+      title: 'In Moderation',
+      value: ov.submittedCount ?? 0,
+      hint: `${ov.approvedCount ?? 0} approved ready`,
+      tone: (ov.submittedCount ?? 0) > 0 ? 'is-neutral' : 'is-up',
+      badge: `${ov.draftCount ?? 0} drafts`,
+    },
   ]
-  const failures = Object.values(state).some(result => result.error)
 
-  return <div className="cs-overview">
-    <section className="cs-metrics" aria-label="Workspace totals">
-      {config.metrics.map((metric, index) => {
-        const { key, title, source } = metricConfig(metric)
-        const result = state[key]
-        const raw = typeof source === 'string' ? result?.data?.[source] : result?.data?.count
-        const Icon = icons[index % icons.length]
-        return (
-          <motion.article
-            key={title}
-            className="cs-metric"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            whileHover={{ y: -2 }}
-            transition={{ duration: 0.34, delay: index * 0.05, ease: EASE }}
-          >
-            <span className="cs-metric-icon"><Icon size={19} strokeWidth={1.8} /></span>
-            <p>{title}</p>
-            <strong>{typeof raw === 'number' ? number.format(raw) : '—'}</strong>
-            {(result?.error || !runtime.token) && <span className="cs-help">{runtime.token ? 'Unavailable' : 'Sign-in required'}</span>}
-          </motion.article>
-        )
-      })}
-    </section>
+  const stageChart = [
+    { stage: 'Draft', count: ov.draftCount ?? 0 },
+    { stage: 'Submitted', count: ov.submittedCount ?? 0 },
+    { stage: 'Approved', count: ov.approvedCount ?? 0 },
+    { stage: 'Published', count: ov.publishedCount ?? 0 },
+  ]
 
-    {failures && <Notice kind="error" action={<button className="cs-button" type="button" onClick={runtime.refresh}><RefreshCw size={15} /> Refresh</button>}>
-      Some totals could not be loaded. Open a workspace for details.
-    </Notice>}
+  const listings = Array.isArray(ov.listings) ? ov.listings : []
+  const agencies = Array.isArray(ov.agencies) ? ov.agencies : []
+  const recentActivity = Array.isArray(ov.recentActivity) ? ov.recentActivity : []
 
-    <div className="cs-overview-grid">
-      <motion.section
-        className="cs-panel"
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.38, delay: 0.1, ease: EASE }}
-      >
-        <header className="cs-panel-title"><div><h2>Activity by status</h2><p>{summary ? 'Institutional applications' : 'Your current queue'}</p></div><BarChart3 size={19} /></header>
-        <Counts statuses={statuses} partial={!summary && queue?.nextOffset != null} />
-      </motion.section>
-      <motion.section
-        className="cs-panel"
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.38, delay: 0.16, ease: EASE }}
-      >
-        <header className="cs-panel-title"><h2>Workspaces</h2><Settings2 size={18} aria-hidden="true" /></header>
-        <div className="cs-quick-links">{links.map(section => <a key={section.slug} href={'#/' + section.slug}>
-          <span><strong>{section.title}</strong><small>{section.lead}</small></span><ArrowRight size={18} />
-        </a>)}</div>
-      </motion.section>
+  return (
+    <div className="gz-vendor-grid">
+      {/* Left Wide Studio Column (Glazzarto_Vendor_Frontend Home.jsx) */}
+      <div className="gz-vendor-left">
+        {token && onboarding && !verified && (
+          <div className="cs-notice cs-attention">
+            <ShieldAlert size={18} />
+            <div style={{ flex: 1 }}>
+              <strong>Partner KYC Status: {(onboarding.status || 'pending').replace('_', ' ')}</strong>
+              <div style={{ fontSize: 12.5 }}>Complete Trust Deed &amp; Mandate upload in KYC Onboarding before publishing live CSR grants.</div>
+            </div>
+            <button type="button" className="cs-button cs-small cs-primary" onClick={() => onVerificationRequired?.()}>
+              <Lock size={13} /> Unlock Studio
+            </button>
+          </div>
+        )}
+
+        {/* Double-Bezel Overview Performance Card */}
+        <section className="gz-v-shell">
+          <div className="gz-v-inner">
+            <div className="gz-v-head">
+              <div>
+                <h2 className="gz-v-title">Overview Performance</h2>
+                <span className="gz-v-sub">
+                  {overview ? 'Live CSR trust & opportunity ledger' : 'Sign in with an Agency Partner account to load live trust metrics'}
+                </span>
+              </div>
+              <a href="#/studio" className="cs-button cs-primary cs-small">
+                Launch Listing <ArrowUpRight size={14} />
+              </a>
+            </div>
+
+            <div className="gz-v-kpi-grid">
+              {kpis.map(k => (
+                <div key={k.title} className="gz-v-kpi-card">
+                  <div className="gz-v-kpi-top">
+                    <span className="gz-v-kpi-label">{k.title}</span>
+                    <span className={`gz-v-badge ${k.tone}`}>{k.badge}</span>
+                  </div>
+                  <strong className="gz-v-kpi-val">{k.value}</strong>
+                  <span className="gz-v-kpi-hint">{k.hint}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Double-Bezel Opportunity Stage Pipeline Chart */}
+        <section className="gz-v-shell">
+          <div className="gz-v-inner">
+            <div className="gz-v-head">
+              <div>
+                <h2 className="gz-v-title">CSR Opportunity Lifecycle</h2>
+                <span className="gz-v-sub">Counts across Draft, Submitted, Approved, and Published states</span>
+              </div>
+            </div>
+            {overview ? (
+              <div style={{ width: '100%', height: 225 }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={stageChart}>
+                    <XAxis dataKey="stage" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                    <Tooltip />
+                    <Bar dataKey="count" fill="#0f766e" radius={[6, 6, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <p className="cs-muted" style={{ margin: '14px 0' }}>
+                {token ? 'Loading CSR pipeline metrics...' : 'Sign in to inspect your published CSR opportunity pipeline.'}
+              </p>
+            )}
+          </div>
+        </section>
+
+        {/* Double-Bezel Opportunity Listings */}
+        <section className="gz-v-shell">
+          <div className="gz-v-inner">
+            <div className="gz-v-head">
+              <h2 className="gz-v-title">Sponsored Opportunities</h2>
+              <a href="#/organizations" className="gz-v-link">Manage all</a>
+            </div>
+            <div style={{ display: 'grid', gap: 10 }}>
+              {listings.length > 0 ? listings.map(item => (
+                <div key={item.versionId || item.id} className="gz-v-listing-row">
+                  <div>
+                    <strong style={{ display: 'block', fontSize: 14 }}>{item.title}</strong>
+                    <span style={{ fontSize: 12.5, color: '#64748b' }}>
+                      {item.benefit} | Cutoff {item.deadline} | {item.publisher}
+                    </span>
+                  </div>
+                  <span className={`cs-status ${item.status === 'PUBLISHED' ? 'cs-success' : 'cs-attention'}`}>
+                    {item.status}
+                  </span>
+                </div>
+              )) : (
+                <p className="cs-muted" style={{ margin: '6px 0' }}>
+                  {token ? 'No opportunity versions authored yet. Use Launch Listing above to submit one.' : 'Sign in to view your CSR listings.'}
+                </p>
+              )}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* Right 340px Partner Studio Rail */}
+      <div className="gz-vendor-right">
+        <section className="gz-v-shell">
+          <div className="gz-v-inner" style={{ gap: 12 }}>
+            <h2 className="gz-v-title">Partner Studio Adviser</h2>
+            <p style={{ margin: 0, fontSize: 13, color: '#64748b' }}>
+              Keep CSR trust deeds and signatory authority current to retain instant publication privileges.
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, fontWeight: 600 }}>
+              <span>Trust Readiness</span>
+              <span>{readiness}%</span>
+            </div>
+            <RadixProgress value={readiness} label="Trust readiness score" />
+            <div style={{ display: 'grid', gap: 8, marginTop: 4 }}>
+              <a className="cs-button cs-primary cs-small" href="#/studio">Author New Opportunity</a>
+              <a className="cs-button cs-small" href="#/onboarding">Update KYC Evidence</a>
+            </div>
+          </div>
+        </section>
+
+        <section className="gz-v-shell">
+          <div className="gz-v-inner" style={{ gap: 12 }}>
+            <h2 className="gz-v-title">Authority Compliance</h2>
+            {agencies.length > 0 ? agencies.map(a => (
+              <div key={a.id} style={{ display: 'grid', gap: 6, paddingBottom: 8, borderBottom: '1px solid #f1f5f9' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
+                  <CheckCircle2 size={16} color={a.authorityCurrent ? '#14b8a6' : '#d97706'} />
+                  <strong>{a.name}</strong>
+                </div>
+                <span style={{ fontSize: 12, color: '#64748b', display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <FileCheck2 size={14} /> Mandate expiry: {a.expiresOn || 'Pending review'}
+                </span>
+                {a.website && (
+                  <span style={{ fontSize: 12, color: '#64748b', display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <Globe size={14} /> {a.website}
+                  </span>
+                )}
+              </div>
+            )) : (
+              <p className="cs-muted" style={{ margin: 0 }}>
+                {token ? 'No registered donor agencies found for this account.' : 'Sign in to inspect agency authority records.'}
+              </p>
+            )}
+          </div>
+        </section>
+
+        <section className="gz-v-shell">
+          <div className="gz-v-inner" style={{ gap: 12 }}>
+            <h2 className="gz-v-title">Recent Activity</h2>
+            <div style={{ display: 'grid', gap: 10 }}>
+              {recentActivity.length > 0 ? recentActivity.map(act => (
+                <div key={act.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontSize: 13, paddingBottom: 8, borderBottom: '1px solid #f1f5f9' }}>
+                  <span style={{ minWidth: 0 }}>{act.reason || act.kind}</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11.5, color: '#94a3b8', whiteSpace: 'nowrap' }}>
+                    <Clock size={12} /> {act.createdAt ? new Date(act.createdAt).toLocaleDateString() : ''}
+                  </span>
+                </div>
+              )) : (
+                <p className="cs-muted" style={{ margin: 0 }}>
+                  {token ? 'No recent moderation events logged.' : 'Sign in to view recent CSR activity.'}
+                </p>
+              )}
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
-
-    <motion.section
-      className="cs-panel"
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: 0.2, ease: EASE }}
-    >
-      <header className="cs-panel-title">
-        <div><h2>Queue snapshot</h2><p>Recent entries from your current queue</p></div>
-        <a className="cs-button cs-small" href={'#/' + config.queues[0]}>Open queue <ArrowRight size={15} /></a>
-      </header>
-      {!queue?.results.length ? <Notice>{runtime.token ? 'No records to display yet.' : 'Sign in to view your queue.'}</Notice>
-        : <div className="cs-snapshot">{queue.results.slice(0, 5).map((row, index) => <a key={row.id ?? index} href={'#/' + config.queues[0]}>
-          <span><strong>{rowTitle(row)}</strong><small>{getValue(row, 'scheme.title|publisher|applicationNumber|category') || ''}</small></span>
-          {row.status && <span className="cs-pill">{label(row.status.toLowerCase())}</span>}<ChevronRight size={16} />
-        </a>)}</div>}
-    </motion.section>
-  </div>
+  )
 }
