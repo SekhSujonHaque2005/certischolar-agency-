@@ -73,8 +73,8 @@ export default function Overview({ runtime, onVerificationRequired }) {
           <div className="cs-notice cs-attention">
             <ShieldAlert size={18} />
             <div style={{ flex: 1 }}>
-              <strong>Partner KYC Status: {(onboarding.status || 'pending').replace('_', ' ')}</strong>
-              <div style={{ fontSize: 12.5 }}>Complete Trust Deed &amp; Mandate upload in KYC Onboarding before publishing live CSR grants.</div>
+              <strong>Partner Verification Status: {(onboarding.status || 'pending').replace('_', ' ')}</strong>
+              <div style={{ fontSize: 12.5 }}>Upload your trust deed and signatory letter in Verification before publishing scholarship grants.</div>
             </div>
             <button type="button" className="cs-button cs-small cs-primary" onClick={() => onVerificationRequired?.()}>
               <Lock size={13} /> Unlock Studio
@@ -117,8 +117,8 @@ export default function Overview({ runtime, onVerificationRequired }) {
           <div className="gz-v-inner">
             <div className="gz-v-head">
               <div>
-                <h2 className="gz-v-title">CSR Opportunity Lifecycle</h2>
-                <span className="gz-v-sub">Counts across Draft, Submitted, Approved, and Published states</span>
+                <h2 className="gz-v-title">Scholarship Program Progress</h2>
+                <span className="gz-v-sub">Counts across Draft, Submitted, Approved, and Published grants</span>
               </div>
             </div>
             {overview ? (
@@ -134,7 +134,7 @@ export default function Overview({ runtime, onVerificationRequired }) {
               </div>
             ) : (
               <p className="cs-muted" style={{ margin: '14px 0' }}>
-                {token ? 'Loading CSR pipeline metrics...' : 'Sign in to inspect your published CSR opportunity pipeline.'}
+                {token ? 'Loading scholarship program counts...' : 'Sign in to view your scholarship listings and grant progress.'}
               </p>
             )}
           </div>
@@ -185,7 +185,7 @@ export default function Overview({ runtime, onVerificationRequired }) {
             <RadixProgress value={readiness} label="Trust readiness score" />
             <div style={{ display: 'grid', gap: 8, marginTop: 4 }}>
               <a className="cs-button cs-primary cs-small" href="#/studio">Author New Opportunity</a>
-              <a className="cs-button cs-small" href="#/onboarding">Update KYC Evidence</a>
+              <a className="cs-button cs-small" href="#/onboarding">Update Verification Documents</a>
             </div>
           </div>
         </section>

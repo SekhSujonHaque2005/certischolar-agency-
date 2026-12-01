@@ -22,7 +22,7 @@ const SettingsPage = lazy(() => import('./ui/SettingsPage.jsx'))
 
 const navItems = [
   { slug: '', title: 'Partner Studio', icon: House, lead: config.description },
-  { slug: 'onboarding', title: 'KYC Onboarding', icon: ShieldCheck, lead: 'Upload CSR registration deed and signatory mandate for Admin approval.' },
+  { slug: 'onboarding', title: 'Verification', icon: ShieldCheck, lead: 'Upload your organization trust deed and authorization letter for administrator approval.' },
   { slug: 'studio', title: 'Launch Listing', icon: GraduationCap, lead: 'Author external CSR scholarships with AI description assistance.' },
   { slug: 'organizations', title: 'Organizations', icon: Building2, lead: 'Manage authority evidence, versions, and moderation queue.' },
   { slug: 'inbox', title: 'Inbox', icon: Bell, lead: 'Authority updates and moderation notices.' },
