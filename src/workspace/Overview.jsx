@@ -3,6 +3,7 @@ import { ArrowUpRight, CheckCircle2, Clock, FileCheck2, Globe, Lock, ShieldAlert
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { getAgencyOverview, getOnboarding } from './ui/accountApi.js'
 import { RadixProgress } from './ui/RadixUI.jsx'
+import EmptyScenario from './ui/EmptyScenario.jsx'
 
 export default function Overview({ runtime, onVerificationRequired }) {
   const token = runtime.token
@@ -133,9 +134,11 @@ export default function Overview({ runtime, onVerificationRequired }) {
                 </ResponsiveContainer>
               </div>
             ) : (
-              <p className="cs-muted" style={{ margin: '14px 0' }}>
-                {token ? 'Loading scholarship program counts...' : 'Sign in to view your scholarship listings and grant progress.'}
-              </p>
+              <EmptyScenario
+                variant="velocity"
+                title={token ? 'Loading counts' : 'Grant progress'}
+                description={token ? 'Loading scholarship program counts...' : 'Sign in to view your scholarship listings and grant progress.'}
+              />
             )}
           </div>
         </section>
@@ -161,9 +164,12 @@ export default function Overview({ runtime, onVerificationRequired }) {
                   </span>
                 </div>
               )) : (
-                <p className="cs-muted" style={{ margin: '6px 0' }}>
-                  {token ? 'No opportunity versions authored yet. Use Launch Listing above to submit one.' : 'Sign in to view your CSR listings.'}
-                </p>
+                <EmptyScenario
+                  variant="agency"
+                  compact
+                  title={token ? 'No listings yet' : 'Sponsored programs'}
+                  description={token ? 'No scholarship listings created yet. Use Launch Listing above to submit one.' : 'Sign in to view your sponsored scholarship listings.'}
+                />
               )}
             </div>
           </div>
