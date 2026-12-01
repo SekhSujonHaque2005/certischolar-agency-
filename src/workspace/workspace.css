@@ -51,6 +51,8 @@
   position: sticky;
   top: 0;
   height: 100dvh;
+  max-height: 100dvh;
+  align-self: start;
   min-height: 0;
   background: var(--cs-nav);
   border-right: 1px solid var(--cs-nav-line);
@@ -456,9 +458,10 @@
 .cs-studio-sidebar {
   position: sticky;
   top: 0;
-  min-height: 100dvh;
-  height: auto;
-  align-self: stretch;
+  height: 100dvh;
+  max-height: 100dvh;
+  align-self: start;
+  overflow-y: auto;
   background: #ffffff;
   border-right: 1px solid #ebebeb;
   box-shadow: 2px 0 8px rgba(0, 0, 0, 0.04);
