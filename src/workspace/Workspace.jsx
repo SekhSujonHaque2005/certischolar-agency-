@@ -49,6 +49,7 @@ export default function Workspace({ session, signOut }) {
     token: session?.accessToken,
     claims: session?.claims,
     epoch,
+    onboarding,
     refresh: () => setEpoch(v => v + 1),
     onVerificationRequired: () => setGateOpen(true),
   }

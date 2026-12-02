@@ -4,7 +4,7 @@ import { call } from './api.js'
 import { apiOrigin, getOnboarding, uploadSchemeMedia } from './ui/accountApi.js'
 import AiDraftButton from './ui/AiDraftButton.jsx'
 import DropUploadField from './ui/DropUploadField.jsx'
-import { AriaListbox, DoubleBezelCard, RadixSwitch } from './ui/RadixUI.jsx'
+import { AriaListbox, DoubleBezelCard, RadixSwitch, VerificationGateCard } from './ui/RadixUI.jsx'
 
 const STEP_LABELS = ['Listing Identity & Banner', 'Eligibility, Docs & Stages', 'Preview & Submit']
 
@@ -81,7 +81,8 @@ export default function OpportunityStudio({ runtime, onVerificationRequired }) {
   const [agencies, setAgencies] = useState([])
   const [agencyId, setAgencyId] = useState('')
   const [evidenceItems, setEvidenceItems] = useState([])
-  const [onboarding, setOnboarding] = useState(null)
+  const [onboarding, setOnboarding] = useState(() => runtime.onboarding || null)
+  const [onboardingReady, setOnboardingReady] = useState(() => !token || Boolean(runtime.onboarding))
   const [form, setForm] = useState(defaultForm)
   const [tagDraft, setTagDraft] = useState('')
   const [stageDraft, setStageDraft] = useState('')
@@ -94,8 +95,14 @@ export default function OpportunityStudio({ runtime, onVerificationRequired }) {
   const [created, setCreated] = useState(null)
 
   useEffect(() => {
-    if (!token) return
-    getOnboarding(token).then(setOnboarding).catch(() => {})
+    if (!token) {
+      setOnboardingReady(true)
+      return
+    }
+    getOnboarding(token)
+      .then(setOnboarding)
+      .catch(() => {})
+      .finally(() => setOnboardingReady(true))
     call('listAgencies', { token })
       .then(res => {
         const list = res.data?.results || []
@@ -238,22 +245,25 @@ export default function OpportunityStudio({ runtime, onVerificationRequired }) {
               Sign in with an Agency Partner account to upload banners and publish external scholarship listings.
             </div>
           )}
-          {token && onboarding && !onboarding.isVerified && (
-            <div className="cs-notice cs-attention">
-              <span>Account verification is <strong>{onboarding.status}</strong>. Complete verification under <a href="#/onboarding">Verification</a> before publishing live listings.</span>
-            </div>
-          )}
-
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            {STEP_LABELS.map((lbl, idx) => {
-              const s = idx + 1
-              return (
-                <button key={lbl} type="button" className={`cs-button cs-small${step === s ? ' cs-primary' : ''}`} onClick={() => setStep(s)}>
-                  {s}. {lbl}
-                </button>
-              )
-            })}
-          </div>
+          {token && !onboardingReady ? (
+            <p className="cs-muted">Checking profile verification status...</p>
+          ) : token && (!onboarding || !onboarding.isVerified) ? (
+            <VerificationGateCard
+              onboarding={onboarding}
+              workflowLabel="creating or submitting external scholarship listings"
+            />
+          ) : (
+            <>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                {STEP_LABELS.map((lbl, idx) => {
+                  const s = idx + 1
+                  return (
+                    <button key={lbl} type="button" className={`cs-button cs-small${step === s ? ' cs-primary' : ''}`} onClick={() => setStep(s)}>
+                      {s}. {lbl}
+                    </button>
+                  )
+                })}
+              </div>
 
           {created ? (
             <div style={{ display: 'grid', gap: 14 }}>
@@ -283,7 +293,7 @@ export default function OpportunityStudio({ runtime, onVerificationRequired }) {
                 <div style={{ display: 'grid', gap: 16 }}>
                   <div className="cs-fields">
                     <div className="cs-input">
-                      <label id={`${idPrefix}-ag-lbl`} htmlFor={`${idPrefix}-ag`}>Sponsoring Organisation *</label>
+                      <label id={`${idPrefix}-ag-lbl`} htmlFor={`${idPrefix}-ag`}>Sponsoring Organisation<span className="cs-required-star" aria-hidden="true">*</span></label>
                       <AriaListbox
                         id={`${idPrefix}-ag`}
                         labelId={`${idPrefix}-ag-lbl`}
@@ -294,31 +304,31 @@ export default function OpportunityStudio({ runtime, onVerificationRequired }) {
                       />
                     </div>
                     <div className="cs-input">
-                      <label htmlFor={`${idPrefix}-title`}>Scholarship Title *</label>
+                      <label htmlFor={`${idPrefix}-title`}>Scholarship Title<span className="cs-required-star" aria-hidden="true">*</span></label>
                       <input id={`${idPrefix}-title`} required value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} />
                     </div>
                     <div className="cs-input">
-                      <label id={`${idPrefix}-cat-lbl`} htmlFor={`${idPrefix}-cat`}>Category *</label>
+                      <label id={`${idPrefix}-cat-lbl`} htmlFor={`${idPrefix}-cat`}>Category<span className="cs-required-star" aria-hidden="true">*</span></label>
                       <AriaListbox id={`${idPrefix}-cat`} labelId={`${idPrefix}-cat-lbl`} value={form.category} options={CATEGORIES} onChange={val => setForm({ ...form, category: val })} />
                     </div>
                     <div className="cs-input">
-                      <label id={`${idPrefix}-lvl-lbl`} htmlFor={`${idPrefix}-lvl`}>Education Level *</label>
+                      <label id={`${idPrefix}-lvl-lbl`} htmlFor={`${idPrefix}-lvl`}>Education Level<span className="cs-required-star" aria-hidden="true">*</span></label>
                       <AriaListbox id={`${idPrefix}-lvl`} labelId={`${idPrefix}-lvl-lbl`} value={form.education_level} options={EDUCATION_LEVELS} onChange={val => setForm({ ...form, education_level: val })} />
                     </div>
                     <div className="cs-input">
-                      <label htmlFor={`${idPrefix}-loc`}>Location / Scope *</label>
+                      <label htmlFor={`${idPrefix}-loc`}>Location / Scope<span className="cs-required-star" aria-hidden="true">*</span></label>
                       <input id={`${idPrefix}-loc`} required value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} />
                     </div>
                     <div className="cs-input">
-                      <label htmlFor={`${idPrefix}-deadline`}>Application Cutoff *</label>
+                      <label htmlFor={`${idPrefix}-deadline`}>Application Cutoff<span className="cs-required-star" aria-hidden="true">*</span></label>
                       <input id={`${idPrefix}-deadline`} type="date" required value={form.deadline} onChange={e => setForm({ ...form, deadline: e.target.value })} />
                     </div>
                     <div className="cs-input">
-                      <label htmlFor={`${idPrefix}-url`}>External Application URL (HTTPS) *</label>
+                      <label htmlFor={`${idPrefix}-url`}>External Application URL (HTTPS)<span className="cs-required-star" aria-hidden="true">*</span></label>
                       <input id={`${idPrefix}-url`} type="url" required value={form.application_url} onChange={e => setForm({ ...form, application_url: e.target.value })} placeholder="https://partner-trust.org/apply" />
                     </div>
                     <div className="cs-input">
-                      <label htmlFor={`${idPrefix}-auth`}>Listing Authority Reference *</label>
+                      <label htmlFor={`${idPrefix}-auth`}>Listing Authority Reference<span className="cs-required-star" aria-hidden="true">*</span></label>
                       <input id={`${idPrefix}-auth`} required value={form.authority_reference} onChange={e => setForm({ ...form, authority_reference: e.target.value })} placeholder="Circular ref matching uploaded evidence" />
                       {evidenceItems.length > 0 && (
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
@@ -364,7 +374,7 @@ export default function OpportunityStudio({ runtime, onVerificationRequired }) {
                 <div style={{ display: 'grid', gap: 16 }}>
                   <div className="cs-fields">
                     <div className="cs-input">
-                      <label htmlFor={`${idPrefix}-ben`}>Grant / Award Benefit *</label>
+                      <label htmlFor={`${idPrefix}-ben`}>Grant / Award Benefit<span className="cs-required-star" aria-hidden="true">*</span></label>
                       <input id={`${idPrefix}-ben`} required value={form.benefit} onChange={e => setForm({ ...form, benefit: e.target.value })} placeholder="e.g. INR 1,20,000 per year" />
                     </div>
                     <div className="cs-input">
@@ -388,7 +398,7 @@ export default function OpportunityStudio({ runtime, onVerificationRequired }) {
 
                   <div className="cs-input">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <label htmlFor={`${idPrefix}-desc`}>Scholarship Description *</label>
+                      <label htmlFor={`${idPrefix}-desc`}>Scholarship Description<span className="cs-required-star" aria-hidden="true">*</span></label>
                       <AiDraftButton token={token} task="opportunity_description" label="Draft copy" context={{ title: form.title, agencyName: activeAgency?.name || 'CSR Partner', notes: form.description }} onDraft={text => setForm({ ...form, description: text })} />
                     </div>
                     <textarea id={`${idPrefix}-desc`} rows={3} required value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
@@ -573,6 +583,8 @@ export default function OpportunityStudio({ runtime, onVerificationRequired }) {
                 </div>
               </div>
             </form>
+          )}
+            </>
           )}
         </div>
       </DoubleBezelCard>
