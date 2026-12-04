@@ -41,7 +41,7 @@ const BANNER_PRESETS = [
 
 function makeDoc(docType = 'MARKSHEET_12TH', docLabel = 'Academic Transcript', required = true) {
   return {
-    id: `doc_${Math.random().toString(36).slice(2, 8)}`,
+    id: `doc_${crypto.randomUUID().slice(0, 8)}`,
     docType,
     label: docLabel,
     customLabel: docType === 'OTHER_DOCUMENT' ? docLabel : '',
@@ -107,7 +107,15 @@ export default function OpportunityStudio({ runtime, onVerificationRequired }) {
       .then(res => {
         const list = res.data?.results || []
         setAgencies(list)
-        if (list[0]?.id) setAgencyId(list[0].id)
+        if (list[0]?.id) {
+          setAgencyId(list[0].id)
+          if (!form.application_url && list[0]?.website) {
+            setForm(prev => ({
+              ...prev,
+              application_url: prev.application_url || `${list[0].website.replace(/\/$/, '')}/scholarships`,
+            }))
+          }
+        }
       })
       .catch(() => {})
   }, [token, runtime.epoch])
@@ -165,9 +173,49 @@ export default function OpportunityStudio({ runtime, onVerificationRequired }) {
   async function submitOpportunity(directSubmit) {
     if (!token || busy) return
     if (!agencyId) {
+      setStep(1)
       setError('Register or select your verified Donor Agency first under Organizations.')
       return
     }
+    if (!form.title.trim() || !form.location.trim() || !form.deadline || !form.application_url.trim() || !form.authority_reference.trim()) {
+      setStep(1)
+      setError('Complete all required fields in Step 1 (Title, Location, Cutoff Date, Application URL, Authority Reference).')
+      return
+    }
+    if (activeAgency?.website) {
+      try {
+        const appHost = new URL(form.application_url.trim()).hostname.replace(/^www\./, '')
+        const agencyHost = new URL(activeAgency.website).hostname.replace(/^www\./, '')
+        if (appHost !== agencyHost && !appHost.endsWith(`.${agencyHost}`)) {
+          setStep(1)
+          setError(`Application URL must be on your verified organization domain (${agencyHost}).`)
+          return
+        }
+      } catch {
+        setStep(1)
+        setError('Enter a valid HTTPS Application URL.')
+        return
+      }
+    }
+    if (!form.benefit.trim() || !form.description.trim()) {
+      setStep(2)
+      setError('Complete Grant / Award Benefit and Scholarship Description in Step 2.')
+      return
+    }
+    for (let i = 0; i < form.required_documents.length; i += 1) {
+      if (!form.required_documents[i].label?.trim()) {
+        setStep(2)
+        setError(`Enter a label for Applicant Document #${i + 1}.`)
+        return
+      }
+    }
+    const maxInc = form.maximum_income === '' || form.maximum_income === null ? null : parseInt(form.maximum_income, 10)
+    if (maxInc !== null && (!Number.isInteger(maxInc) || maxInc < 0)) {
+      setStep(2)
+      setError('Maximum Family Income must be a non-negative whole number in INR.')
+      return
+    }
+    const minPct = form.minimum_percentage === '' || form.minimum_percentage === null ? null : Number(form.minimum_percentage)
     setBusy(true)
     setError('')
     setCreated(null)
@@ -182,17 +230,18 @@ export default function OpportunityStudio({ runtime, onVerificationRequired }) {
           location: form.location.trim(),
           benefit: form.benefit.trim(),
           deadline: form.deadline,
-          quota_seats: form.quota_seats ? Number(form.quota_seats) : null,
+          quota_seats: form.quota_seats ? parseInt(form.quota_seats, 10) : null,
           is_renewable: Boolean(form.is_renewable),
-          minimum_percentage: form.minimum_percentage === '' ? null : String(form.minimum_percentage),
-          maximum_income: form.maximum_income === '' ? null : String(form.maximum_income),
+          minimum_percentage: minPct !== null && Number.isFinite(minPct) ? minPct.toFixed(2) : null,
+          maximum_income: maxInc,
           application_url: form.application_url.trim(),
           authority_reference: form.authority_reference.trim(),
           image_url: form.image_url.trim() || null,
-          tags: form.tags,
+          tags: form.tags.map(t => t.trim().slice(0, 40)).filter(Boolean),
           target_audience: form.target_audience,
           selection_stages: form.selection_stages,
           required_documents: form.required_documents.map(doc => ({
+            id: doc.id,
             doc_type: doc.docType,
             label: doc.label.trim() || doc.docType,
             custom_label: doc.customLabel?.trim() || '',
