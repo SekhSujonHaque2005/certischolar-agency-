@@ -220,7 +220,7 @@ export default function OpportunityStudio({ runtime, onVerificationRequired }) {
     setError('')
     setCreated(null)
     try {
-      const res = await call('createAgencyOpportunity', {
+      const res = await call('createAgencyListing', {
         token,
         params: { agency_id: agencyId },
         body: {
@@ -255,7 +255,7 @@ export default function OpportunityStudio({ runtime, onVerificationRequired }) {
       let listing = res.data
       let submittedNow = false
       if (directSubmit && listing?.id && listing?.versionId && res.etag) {
-        const subRes = await call('transitionOpportunityVersion', {
+        const subRes = await call('transitionOpportunity', {
           token,
           params: { opportunity_id: listing.id, version_id: listing.versionId },
           etag: res.etag,
